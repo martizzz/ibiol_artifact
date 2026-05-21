@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How we live — Print</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@300,400,500,600,700&display=swap" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* ===== PRINT-READY OVERRIDES ===== */
+    body {
+      background-image: none !important;
+      background: var(--bg);
+    }
+    /* hide app chrome that doesn't belong on paper */
+    .topbar,
+    .pagefoot,
+    .filter-bar,
+    .anchor { background: none !important; }
+    .anchor { color: inherit !important; padding: 0 !important; }
+
+    /* show ALL evidence in print, regardless of filter chips */
+
+    /* page sections — each page = one printable sheet */
+    .print-section {
+      break-before: page;
+      break-after: auto;
+      padding: 24px 32px 32px;
+      max-width: none;
+    }
+    .print-section:first-of-type { break-before: auto; }
+
+    /* In the related-data band, force-open for print */
+    .related-band .related-toggle { display: none !important; }
+    .related-body { display: block !important; }
+
+    /* Force the acceptance map to fit a single page nicely */
+    .accept-grid { font-size: 11px; }
+
+    /* Loosen any clipping so content prints in full */
+    main { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .insight, .home, .ambito-stub { padding: 0 !important; max-width: none !important; }
+
+    /* Print-only label header */
+    .print-banner {
+      padding: 0 32px 12px;
+      border-bottom: 1px solid var(--ink);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .print-banner .doc-title { color: var(--ink); font-weight: 500; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body {
+        background: #fff !important;
+        background-image: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-section { padding: 0; }
+      .print-banner { padding: 0 0 8px; margin-bottom: 12px; }
+      a { color: inherit !important; }
+      /* tighten typography for print */
+      .h-display { font-size: 80px !important; line-height: 0.95 !important; }
+      .insight-head h1 { font-size: 36px !important; }
+      .home-hero h1 { font-size: 96px !important; }
+      .cols-3 { gap: 24px !important; }
+      .col .thesis { font-size: 18px !important; }
+      .accept-grid .head-cell .verb { font-size: 18px !important; }
+      .accept-grid .cell-experience { font-size: 14px !important; }
+      .related-block { padding: 16px !important; }
+      .quote p { font-size: 14px !important; }
+
+      /* avoid splitting key blocks */
+      .quote, .bigstat, .ring-stat, .related-block, .accept-grid, .stub-state-card,
+      .entry, .ambito-entry, .col ul.argument li {
+        break-inside: avoid;
+      }
+    }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="md.jsx"></script>
+  <script type="text/babel" src="insight-page.jsx"></script>
+  <script type="text/babel" src="index-page-master.jsx"></script>
+  <script type="text/babel" src="ambito-stub.jsx"></script>
+  <script type="text/babel" src="home.jsx"></script>
+  <script type="text/babel" src="insight1.jsx"></script>
+  <script type="text/babel" src="insight2.jsx"></script>
+  <script type="text/babel" src="insight3.jsx"></script>
+
+  <script type="text/babel">
+    /* Print app — renders every page sequentially with page breaks */
+    const PrintApp = () => {
+      const noopGo = () => {};
+      const sections = [
+        { id: "index",     label: "00 · Index",            Comp: window.IndexPage },
+        { id: "domestic",  label: "01 · Domestic — home",  Comp: window.Home },
+        { id: "insight-1", label: "02 · Insight 01",       Comp: window.Insight1 },
+        { id: "insight-2", label: "03 · Insight 02",       Comp: window.Insight2 },
+        { id: "insight-3", label: "04 · Insight 03",       Comp: window.Insight3 },
+        { id: "work",      label: "05 · Work — preview",   Comp: window.SphereWork },
+        { id: "social",    label: "06 · Social — preview", Comp: window.SphereSocial },
+      ];
+      return (
+        <React.Fragment>
+          {sections.map((s) => (
+            <section key={s.id} className="print-section">
+              <div className="print-banner">
+                <span className="doc-title">How we live · Domestic / Work / Social</span>
+                <span>{s.label}</span>
+              </div>
+              <s.Comp go={noopGo} />
+            </section>
+          ))}
+        </React.Fragment>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<PrintApp />);
+
+    /* Auto-print once everything's loaded */
+    (async () => {
+      try {
+        await document.fonts.ready;
+      } catch (e) {}
+      // wait until all useMarkdown fetches likely resolved + paint settled
+      await new Promise((r) => setTimeout(r, 1500));
+      window.print();
+    })();
+  </script>
+</body>
+</html>
